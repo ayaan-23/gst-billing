@@ -1,1 +1,7 @@
 /.venv
+python-3.8.1-embed-amd64/
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
