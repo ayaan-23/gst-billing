@@ -1,0 +1,50 @@
+{% extends "gstbillingapp/base.html" %}
+
+{% block title %}Quotation #{{ quotation.pk }} | GST Billing{% endblock %}
+
+{% block content %}
+    <a href="{% url 'quotations' %}">← Quotations</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center my-3">
+        <h1 class="h2">Quotation #{{ quotation.pk }}</h1>
+        <a class="btn btn-outline-primary" href="{% url 'quotation_pdf' quotation.pk %}">Download quotation PDF</a>
+    </div>
+    <p><strong>{{ details.customer_name }}</strong> · {{ quotation.created_on }}</p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Product</th><th scope="col">Quantity</th>
+                    <th scope="col">Unit price including GST</th><th scope="col">GST rate</th>
+                    <th scope="col">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in details.items %}
+                    <tr>
+                        <td>{{ item.invoice_product }}</td><td>{{ item.invoice_qty }} {{ item.invoice_unit }}</td>
+                        <td>₹{{ item.invoice_rate_with_gst }}</td><td>{{ item.invoice_gst_percentage }}%</td>
+                        <td>₹{{ item.invoice_amt_with_gst }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <dl class="row">
+        <dt class="col-6">Subtotal before GST</dt><dd class="col-6">₹{{ details.invoice_total_amt_without_gst }}</dd>
+        {% if details.igstcheck %}
+            <dt class="col-6">IGST</dt><dd class="col-6">₹{{ details.invoice_total_amt_igst }}</dd>
+        {% else %}
+            <dt class="col-6">CGST</dt><dd class="col-6">₹{{ details.invoice_total_amt_cgst }}</dd>
+            <dt class="col-6">SGST</dt><dd class="col-6">₹{{ details.invoice_total_amt_sgst }}</dd>
+        {% endif %}
+        <dt class="col-6">Quotation total</dt><dd class="col-6"><strong>₹{{ details.invoice_total_amt_with_gst }}</strong></dd>
+    </dl>
+    {% if quotation.invoice_id %}
+        <a class="btn btn-primary" href="{% url 'invoice_viewer' quotation.invoice_id %}">Open invoice</a>
+    {% else %}
+        <form method="post" action="{% url 'quotation_convert' quotation.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Convert to invoice</button>
+        </form>
+    {% endif %}
+{% endblock %}

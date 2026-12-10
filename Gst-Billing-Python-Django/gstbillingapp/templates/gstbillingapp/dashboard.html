@@ -1,0 +1,46 @@
+{% extends "gstbillingapp/base.html" %}
+{% block title %}Dashboard | GST Billing{% endblock %}
+{% block content %}
+    <h2>Billing dashboard</h2>
+    <div class="row billing-metrics">
+        <div class="col-sm-6 col-lg-3 mb-3">
+            <div class="card card-body h-100">
+                <h3 class="h5">Billed this month</h3>
+                <p class="billing-metric-value">₹{{ sales|floatformat:2 }}</p>
+                <a href="{% url 'invoices' %}?start={{ month_start|date:'Y-m-d' }}">View invoices</a>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 mb-3">
+            <div class="card card-body h-100">
+                <h3 class="h5">Collected this month</h3>
+                <p class="billing-metric-value">₹{{ collected|floatformat:2 }}</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 mb-3">
+            <div class="card card-body h-100">
+                <h3 class="h5">Outstanding balance</h3>
+                <p class="billing-metric-value">₹{{ outstanding|floatformat:2 }}</p>
+                <a href="{% url 'invoices' %}?status=outstanding">View outstanding invoices</a>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 mb-3">
+            <div class="card card-body h-100">
+                <h3 class="h5">Overdue balance</h3>
+                <p class="billing-metric-value">₹{{ overdue|floatformat:2 }}</p>
+                <a href="{% url 'invoices' %}?status=overdue">View overdue invoices</a>
+            </div>
+        </div>
+    </div>
+    <h3>Low stock</h3>
+    <p><a href="{% url 'inventory' %}?stock=low">View low-stock inventory</a></p>
+    <ul class="list-group">
+        {% for item in low_stock %}
+            <li class="list-group-item d-flex justify-content-between">
+                <a href="{% url 'inventory_logs' item.id %}">{{ item.product.product_name }}</a>
+                <span>{{ item.current_stock }} in stock · Reorder at {{ item.product.reorder_level }}</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item">No low-stock products.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

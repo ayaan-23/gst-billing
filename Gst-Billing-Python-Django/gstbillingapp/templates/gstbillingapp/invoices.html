@@ -1,69 +1,92 @@
 {% extends "gstbillingapp/base.html" %}
-
 {% load static %}
-
-
-
 {% block content %}
-
-		<h2>Invoices</h2>
-
-		<table class="table table-bordered" id="invoice-table">
-		<thead>
-			<tr>
-				<!-- <th>Incoice ID</th> -->
-				<th>Invoice Number</th>
-				<th>Date</th>
-				<th>Customer</th>
-				<th></th>
-				<th></th>
-			</tr>
-		</thead>
-		<tbody class="two-col-form">
-			{% for invoice in invoices %}
-			<tr>
- 				<!-- <td>{{invoice.id}}</td> -->
- 				<td>{{invoice.invoice_number}}</td>
- 				<td>{{invoice.invoice_date}}</td>
- 				<td>{{invoice.invoice_customer}}</td>
-				 <td><a href="{% url 'invoice_viewer' invoice.id %}"><button type="button" class="btn btn-primary">View</button></a></td>
-				 <td><button type="button" class="btn btn-danger" data-toggle="modal" data-target="#invoiceDeleteModal" data-invoice-id="{{invoice.id}}" data-invoice-number="{{invoice.invoice_number}}, for {{invoice.invoice_customer}}">Delete</button></td>
-			</tr>
-			{% endfor %}
-		</tbody>
-		</table>
-
-		<div class="modal fade" id="invoiceDeleteModal" tabindex="-1" role="dialog" aria-labelledby="invoiceDeleteModalLabel" aria-hidden="true">
-			<div class="modal-dialog" role="document">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="invoiceDeleteModalLabel">Are you sure?</h5>
-						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-							<span aria-hidden="true">&times;</span>
-						</button>
-					</div>
-					<form method="POST" action="{% url 'invoice_delete' %}">
-					{% csrf_token %}
-					<div class="modal-body">
-						Are you sure you want to delete <b><span class="invoice-number"></span></b>?
-							<div class="form-group">
-								<input hidden="true" type="text" class="form-control" name="invoice_id">
-								<input type="checkbox" id="inventory-del" name="inventory-del" value="inventory-del" checked> <b>Remove Inventory Deductions Also</b>
-							</div>
-					</div>
-					<div class="modal-footer">
-						<button type="submit" class="btn btn-danger" >Yes</button>
-						<button type="button" class="btn btn-primary" data-dismiss="modal">No</button>
-					</div>
-					</form>
-				</div>
-			</div>
-		</div>
+    <h2>Invoices</h2>
+    <form method="get" class="mb-3">
+        {{ filters.as_p }}
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" href="{% url 'invoices' %}">Clear</a>
+    </form>
+    <table class="table table-bordered" id="invoice-table">
+        <thead>
+            <tr>
+                <!-- <th>Incoice ID</th> -->
+                <th>Invoice Number</th>
+                <th>Date</th>
+                <th>Due date</th>
+                <th>Customer</th>
+                <th>Invoice total</th>
+                <th>Balance</th>
+                <th>Payment status</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody class="two-col-form">
+            {% for invoice in invoices %}
+                <tr>
+                    <!-- <td>{{invoice.id}}</td> -->
+                    <td>{{ invoice.invoice_number }}</td>
+                    <td>{{ invoice.invoice_date }}</td>
+                    <td>
+                        {{ invoice.due_date|default_if_none:"—" }}
+                        {% if invoice.is_overdue %}<span class="badge badge-danger">Overdue</span>{% endif %}
+                    </td>
+                    <td>{{ invoice.invoice_customer|default_if_none:"" }}</td>
+                    <td>{% if invoice.total is not None %}₹{{ invoice.total|floatformat:2 }}{% else %}Unavailable{% endif %}</td>
+                    <td>{% if invoice.balance is not None %}₹{{ invoice.balance|floatformat:2 }}{% else %}Unavailable{% endif %}</td>
+                    <td><a href="{% url 'invoice_payments' invoice.id %}">{{ invoice.status_label }}</a></td>
+                    <td><a href="{% url 'invoice_viewer' invoice.id %}"><button type="button"
+                                                                                class="btn btn-primary">Preview</button></a></td>
+                    <td>{% if not invoice.paid and not invoice.quotation %}<button type="button"
+                                                         class="btn btn-danger"
+                                                         data-toggle="modal"
+                                                         data-target="#invoiceDeleteModal"
+                                                         data-invoice-id="{{ invoice.id }}"
+                                                         data-invoice-number="{{ invoice.invoice_number }}, for {{ invoice.invoice_customer }}">Delete</button>{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="modal fade"
+         id="invoiceDeleteModal"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="invoiceDeleteModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="invoiceDeleteModalLabel">Are you sure?</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <form method="post" action="{% url 'invoice_delete' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        Are you sure you want to delete <b><span class="invoice-number"></span></b>?
+                        <div class="form-group">
+                            <input hidden="true" type="text" class="form-control" name="invoice_id">
+                            <input type="checkbox"
+                                   id="inventory-del"
+                                   name="inventory-del"
+                                   value="inventory-del"
+                                   checked>
+                            <b>Remove Inventory Deductions Also</b>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">Yes</button>
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">No</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 {% endblock %}
-
-
 {% block includejs %}
-<script type="text/javascript">
+    <script>
 
 	$('#invoiceDeleteModal').on('show.bs.modal', function (event) {
 		var button = $(event.relatedTarget) // Button that triggered the modal
@@ -72,9 +95,8 @@
 		// If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
 		// Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
 		var modal = $(this)
-		modal.find('.modal-body input').val(invoice_id)
-		console.log(invoice_number)
-		modal.find('.invoice-number').html(invoice_number)
+		modal.find('[name=invoice_id]').val(invoice_id)
+		modal.find('.invoice-number').text(invoice_number)
 	});
 
 
@@ -82,12 +104,12 @@
 		$('#invoice-table').DataTable({
 			"order": [],
 			"columnDefs": [ {
-				"targets": 3,
+				"targets": [7, 8],
 				"sortable": false,
 				"searchable": false
 			} ],
 			"paging": true
 		});
 	});
-</script>
+    </script>
 {% endblock %}

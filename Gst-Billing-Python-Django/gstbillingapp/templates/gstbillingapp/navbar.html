@@ -1,37 +1,55 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-	<a class="navbar-brand" href="{% url 'landing_page' %}">Python Django GST Billing</a>
-	<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-		<span class="navbar-toggler-icon"></span>
-	</button>
-
-	<div class="collapse navbar-collapse" id="navbarSupportedContent">
-		<ul class="navbar-nav mr-auto">
-			{% if user.is_authenticated %}
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'invoice_create' %}">New Invoice <span class="sr-only">(current)</span></a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'invoices' %}">Invoices</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'inventory' %}">Inventory</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'books' %}">Books</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'customers' %}">Customers</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'products' %}">Products</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'user_profile' %}">Profile</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'logout' %}?next=/">Logout</a>
-			</li>
-			{% endif %}
-		</ul>
-	</div>
-</nav>
+<header class="billing-header">
+    <nav class="navbar navbar-expand-lg navbar-light billing-container"
+         aria-label="Main navigation">
+        <a class="navbar-brand billing-brand" href="{% url 'landing_page' %}">
+            <span class="billing-brand-mark" aria-hidden="true">₹</span>
+            GST Billing
+        </a>
+        <button class="navbar-toggler"
+                type="button"
+                data-toggle="collapse"
+                data-target="#billing-navigation"
+                aria-controls="billing-navigation"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="billing-navigation">
+            <ul class="navbar-nav ml-auto align-items-lg-center">
+                {% if user.is_authenticated %}
+                    {% url 'billing_dashboard' as dashboard_url %}
+                    {% if dashboard_url %}
+                        <li class="nav-item"><a class="nav-link" href="{{ dashboard_url }}">Dashboard</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'invoices' %}">Invoices</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'quotations' %}">Quotations</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'sales_report' %}">Reports</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'customers' %}">Customers</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'products' %}">Products</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'inventory' %}">Inventory</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'books' %}">Books</a></li>
+                    <li class="nav-item dropdown">
+                        <button class="nav-link dropdown-toggle billing-menu-button"
+                                type="button"
+                                id="billing-account"
+                                data-toggle="dropdown"
+                                aria-expanded="false">Account</button>
+                        <div class="dropdown-menu dropdown-menu-right"
+                             aria-labelledby="billing-account">
+                            <a class="dropdown-item" href="{% url 'user_profile' %}">Profile</a>
+                            <a class="dropdown-item" href="{% url 'logout' %}?next=/">Sign out</a>
+                        </div>
+                    </li>
+                    <li class="nav-item billing-nav-action">
+                        <a class="btn btn-primary" href="{% url 'invoice_create' %}">New invoice</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login_view' %}">Sign in</a></li>
+                    <li class="nav-item billing-nav-action">
+                        <a class="btn btn-primary" href="{% url 'signup_view' %}">Create account</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+</header>

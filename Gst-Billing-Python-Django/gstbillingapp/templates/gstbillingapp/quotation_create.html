@@ -1,0 +1,57 @@
+{% extends "gstbillingapp/base.html" %}
+
+{% block title %}New quotation | GST Billing{% endblock %}
+
+{% block content %}
+    <a href="{% url 'quotations' %}">← Quotations</a>
+    <h1 class="h2 my-3">New quotation</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {{ items.management_form }}
+        {{ items.non_form_errors }}
+        <div id="quotation-items">
+            {% for item in items %}
+                <fieldset class="border rounded p-3 mb-3">
+                    <legend class="h6">Item {{ forloop.counter }}</legend>
+                    {{ item.as_p }}
+                </fieldset>
+            {% endfor %}
+        </div>
+        <template id="quotation-empty-item">
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="h6">Item</legend>
+                {{ items.empty_form.as_p }}
+            </fieldset>
+        </template>
+        <button type="button" id="quotation-add-item" class="btn btn-outline-secondary">Add item</button>
+        <button type="submit" class="btn btn-primary">Save quotation</button>
+    </form>
+{% endblock %}
+
+{% block includejs %}
+    <script>
+        const addItem = document.getElementById("quotation-add-item");
+        const itemCount = document.getElementById("id_form-TOTAL_FORMS");
+        const itemLimit = Number(document.getElementById("id_form-MAX_NUM_FORMS").value);
+        const emptyItem = document.getElementById("quotation-empty-item");
+        const itemList = document.getElementById("quotation-items");
+
+        addItem.disabled = Number(itemCount.value) >= itemLimit;
+        addItem.addEventListener("click", () => {
+            const index = Number(itemCount.value);
+            if (index >= itemLimit) return;
+            const item = emptyItem.content.cloneNode(true);
+            item.querySelector("legend").textContent = "Item " + (index + 1);
+            item.querySelectorAll("[id], [name], [for]").forEach((element) => {
+                ["id", "name", "for"].forEach((attribute) => {
+                    const value = element.getAttribute(attribute);
+                    if (value) element.setAttribute(attribute, value.replace("__prefix__", index));
+                });
+            });
+            itemList.appendChild(item);
+            itemCount.value = index + 1;
+            addItem.disabled = Number(itemCount.value) >= itemLimit;
+        });
+    </script>
+{% endblock %}

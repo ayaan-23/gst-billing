@@ -1,75 +1,84 @@
 {% extends "gstbillingapp/base.html" %}
-
 {% load static %}
-
-
-
 {% block content %}
-<div class="row">
-	<div class="col">
-		<h2>Customers</h2>
-	</div>
-	<div class="col">
-		<a href="{% url 'customer_add' %}" id="add_customer_btn"><button type="button" class="btn btn-primary">Add New</button></a>
-	</div>
-</div>
-
-<table class="table table-bordered" id="customer-table">
-	<thead>
-		<tr>
-			<th>Customer Name</th>
-			<th>Address</th>
-			<th>Phone</th>
-			<th>GST NO</th>
-			<th></th>
-			<th></th>
-		</tr>
-	</thead>
-	<tbody class="two-col-form">
-		{% for customer in customers %}
-		<tr>
-			<td>{{customer.customer_name}}</td>
-			<td>{{customer.customer_address}}</td>
-			<td>{{customer.customer_phone}}</td>
-			<td>{{customer.customer_gst}}</td>
-			<td><a href="{% url 'customer_edit' customer.id %}"><button type="button" class="btn btn-dark">Edit</button></a></td>
-			<td><button type="button" class="btn btn-danger" data-toggle="modal" data-target="#customerDeleteModal" data-customer-id="{{customer.id}}" data-customer-name="{{customer.customer_name}}">Delete</button></td>
-		</tr>
-		{% endfor %}
-	</tbody>
-</table>
-
-<div class="modal fade" id="customerDeleteModal" tabindex="-1" role="dialog" aria-labelledby="customerDeleteModalLabel" aria-hidden="true">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title" id="customerDeleteModalLabel">Are you sure?</h5>
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
-			</div>
-			<form method="POST" action="{% url 'customer_delete' %}">
-			{% csrf_token %}
-			<div class="modal-body">
-				Are you sure you want to delete <b><span class="customer-name"></span></b>?
-					<div class="form-group">
-						<input hidden="true" type="text" class="form-control" name="customer_id">
-					</div>
-			</div>
-			<div class="modal-footer">
-				<button type="submit" class="btn btn-danger" >Yes</button>
-				<button type="button" class="btn btn-primary" data-dismiss="modal">No</button>
-			</div>
-			</form>
-		</div>
-	</div>
-</div>
-
+    <div class="row">
+        <div class="col">
+            <h2>Customers</h2>
+        </div>
+        <div class="col">
+            <a href="{% url 'customer_add' %}"
+               id="add_customer_btn"><button type="button"
+                                             class="btn btn-primary">Add New</button></a>
+        </div>
+    </div>
+    <table class="table table-bordered" id="customer-table">
+        <thead>
+            <tr>
+                <th>Customer Name</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>GST NO</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody class="two-col-form">
+            {% for customer in customers %}
+                <tr>
+                    <td>
+                        {{ customer.customer_name }}
+                        <a class="d-block" href="{% url 'customer_statement' customer.id %}">View statement</a>
+                    </td>
+                    <td>{{ customer.customer_address }}</td>
+                    <td>{{ customer.customer_phone }}</td>
+                    <td>{{ customer.customer_gst }}</td>
+                    <td><a href="{% url 'customer_edit' customer.id %}"><button type="button"
+                                                                                class="btn btn-dark">Edit</button></a></td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-danger"
+                                data-toggle="modal"
+                                data-target="#customerDeleteModal"
+                                data-customer-id="{{ customer.id }}"
+                                data-customer-name="{{ customer.customer_name }}">Delete</button>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="modal fade"
+         id="customerDeleteModal"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="customerDeleteModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerDeleteModalLabel">Are you sure?</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <form method="post" action="{% url 'customer_delete' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        Are you sure you want to delete <b><span class="customer-name"></span></b>?
+                        <div class="form-group">
+                            <input hidden="true" type="text" class="form-control" name="customer_id">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">Yes</button>
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">No</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 {% endblock %}
-
-
 {% block includejs %}
-<script type="text/javascript">
+    <script>
 $('#customerDeleteModal').on('show.bs.modal', function (event) {
 	var button = $(event.relatedTarget) // Button that triggered the modal
 	var customer_id = button.data('customer-id') // Extract info from data-* attributes
@@ -100,5 +109,5 @@ $(document).ready( function () {
 	});
 });
 
-</script>
+    </script>
 {% endblock %}

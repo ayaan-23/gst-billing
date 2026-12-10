@@ -1,0 +1,35 @@
+{% extends "gstbillingapp/base.html" %}
+
+{% block title %}Quotations | GST Billing{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h1 class="h2">Quotations</h1>
+        <a class="btn btn-primary" href="{% url 'quotation_create' %}">New quotation</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th scope="col">Quotation</th><th scope="col">Customer</th><th scope="col">Created</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+                {% for quotation in quotations %}
+                    <tr>
+                        <td><a href="{% url 'quotation_detail' quotation.pk %}">Quotation #{{ quotation.pk }}</a></td>
+                        <td>{{ quotation.customer.customer_name|default:"Customer removed" }}</td>
+                        <td>{{ quotation.created_on }}</td>
+                        <td>
+                            {% if quotation.invoice_id %}
+                                <a href="{% url 'invoice_viewer' quotation.invoice_id %}">Invoice #{{ quotation.invoice.invoice_number }}</a>
+                            {% else %}
+                                Awaiting acceptance
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">No quotations yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

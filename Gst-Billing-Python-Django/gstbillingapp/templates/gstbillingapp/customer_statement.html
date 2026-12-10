@@ -1,0 +1,74 @@
+{% extends "gstbillingapp/base.html" %}
+
+{% block title %}Customer Statement | GST Billing{% endblock %}
+
+{% block content %}
+    <a href="{% url 'customers' %}">← Customers</a>
+    <div class="d-flex flex-wrap align-items-center justify-content-between my-3">
+        <h1 class="h2 mb-2">{{ customer.customer_name }} · Statement</h1>
+        <a class="btn btn-primary mb-2" href="?format=csv">Download CSV</a>
+    </div>
+
+    {% if not balance_available %}
+        <p class="alert alert-warning">Some invoices have missing totals. The billed amount below includes known totals only, and the full balance is unavailable.</p>
+    {% endif %}
+
+    <div class="row billing-metrics mb-3">
+        <div class="col-md-4 mb-3">
+            <div class="card card-body h-100">
+                <h2 class="h5">Total billed</h2>
+                <p class="billing-metric-value">₹{{ total_billed|floatformat:2 }}</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-body h-100">
+                <h2 class="h5">Payments received</h2>
+                <p class="billing-metric-value">₹{{ total_paid|floatformat:2 }}</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-body h-100">
+                <h2 class="h5">Balance</h2>
+                <p class="billing-metric-value">
+                    {% if balance_available %}₹{{ balance|floatformat:2 }}{% else %}Unavailable{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <caption class="sr-only">Invoices and recorded payments, oldest first</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Entry</th>
+                    <th scope="col">Invoice</th>
+                    <th scope="col">Billed</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Running balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.date|date:"d M Y" }}</td>
+                        <td>
+                            {{ entry.kind }}
+                            {% if entry.method %}<small class="d-block">{{ entry.method }}</small>{% endif %}
+                            {% if entry.reference %}<small class="d-block">{{ entry.reference }}</small>{% endif %}
+                        </td>
+                        <td><a href="{% url 'invoice_viewer' entry.invoice.pk %}">#{{ entry.invoice.invoice_number }}</a></td>
+                        <td>
+                            {% if entry.kind != "Invoice" %}—{% elif entry.charge is None %}Unavailable{% else %}₹{{ entry.charge|floatformat:2 }}{% endif %}
+                        </td>
+                        <td>{% if entry.payment is None %}—{% else %}₹{{ entry.payment|floatformat:2 }}{% endif %}</td>
+                        <td>{% if entry.balance is None %}Unavailable{% else %}₹{{ entry.balance|floatformat:2 }}{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No invoices or payments for this customer yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

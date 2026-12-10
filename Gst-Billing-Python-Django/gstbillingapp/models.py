@@ -2,9 +2,11 @@ from django.db import models
 from django.contrib.auth.models import User
 
 from datetime import datetime
+
 # Create your models here.
 
 # ========================== Saas Data models ==================================
+
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -34,7 +36,9 @@ class BillingProfile(models.Model):
     def __str__(self):
         return self.user.username
 
+
 # ======================= Invoice Data models =================================
+
 
 class Customer(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
@@ -42,6 +46,7 @@ class Customer(models.Model):
     customer_address = models.TextField(max_length=600, blank=True, null=True)
     customer_phone = models.CharField(max_length=14, blank=True, null=True)
     customer_gst = models.CharField(max_length=15, blank=True, null=True)
+
     def __str__(self):
         return self.customer_name
 
@@ -50,14 +55,14 @@ class Invoice(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     invoice_number = models.IntegerField()
     invoice_date = models.DateField()
+    due_date = models.DateField(blank=True, null=True)
     invoice_customer = models.ForeignKey(
-        'Customer',
-        on_delete=models.SET_NULL,
-        null=True
+        "Customer", on_delete=models.SET_NULL, null=True
     )
     invoice_json = models.TextField()
     inventory_reflected = models.BooleanField(default=True)
     books_reflected = models.BooleanField(default=True)
+
     def __str__(self):
         return str(self.invoice_number) + " | " + str(self.invoice_date)
 
@@ -69,68 +74,141 @@ class Product(models.Model):
     product_unit = models.CharField(max_length=50)
     product_gst_percentage = models.FloatField()
     product_rate_with_gst = models.FloatField()
+    reorder_level = models.PositiveIntegerField(default=5)
+
     def __str__(self):
         return str(self.product_name)
+
 
 # ========================= Inventory Data models ====================================
 class InventoryLog(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
-    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
+    product = models.ForeignKey(
+        Product, null=True, blank=True, on_delete=models.SET_NULL
+    )
     date = models.DateTimeField(default=datetime.now, blank=True, null=True)
     last_modified = models.DateTimeField(auto_now=True)
     change = models.IntegerField(default=0)
     CHANGE_TYPES = [
-        (0, 'Other'),
-        (1, 'Purchase'),
-        (2, 'Production'),
-        (4, 'Sales'),
+        (0, "Other"),
+        (1, "Purchase"),
+        (2, "Production"),
+        (4, "Sales"),
     ]
     change_type = models.IntegerField(choices=CHANGE_TYPES, default=0)
 
-    associated_invoice = models.ForeignKey(Invoice, blank=True, null=True, default=None, on_delete=models.SET_NULL)
+    associated_invoice = models.ForeignKey(
+        Invoice, blank=True, null=True, default=None, on_delete=models.SET_NULL
+    )
     description = models.TextField(max_length=600, blank=True, null=True)
 
     def __str__(self):
-        return self.product.product_name + " | " + str(self.change) + " | " + self.description + " | " + str(self.date)
+        return (
+            self.product.product_name
+            + " | "
+            + str(self.change)
+            + " | "
+            + self.description
+            + " | "
+            + str(self.date)
+        )
+
 
 class Inventory(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
-    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
+    product = models.ForeignKey(
+        Product, null=True, blank=True, on_delete=models.SET_NULL
+    )
     current_stock = models.IntegerField(default=0)
     alert_level = models.IntegerField(default=0)
-    last_log = models.ForeignKey(InventoryLog, null=True, blank=True, default=None, on_delete=models.SET_NULL)
+    last_log = models.ForeignKey(
+        InventoryLog, null=True, blank=True, default=None, on_delete=models.SET_NULL
+    )
 
     def __str__(self):
         return self.product.product_name
 
+
 # ========================= Books Data models ======================================
+
 
 class Book(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
-    customer = models.ForeignKey(Customer, null=True, blank=True, on_delete=models.SET_NULL)
+    customer = models.ForeignKey(
+        Customer, null=True, blank=True, on_delete=models.SET_NULL
+    )
     current_balance = models.FloatField(default=0)
-    last_log = models.ForeignKey('BookLog', null=True, blank=True, default=None, on_delete=models.SET_NULL)
+    last_log = models.ForeignKey(
+        "BookLog", null=True, blank=True, default=None, on_delete=models.SET_NULL
+    )
 
     def __str__(self):
         return self.customer.customer_name
 
 
 class BookLog(models.Model):
-    parent_book = models.ForeignKey(Book, null=True, blank=True, on_delete=models.CASCADE)
+    parent_book = models.ForeignKey(
+        Book, null=True, blank=True, on_delete=models.CASCADE
+    )
     date = models.DateTimeField(default=datetime.now, blank=True, null=True)
     last_modified = models.DateTimeField(auto_now=True)
     CHANGE_TYPES = [
-        (0, 'Paid'),
-        (1, 'Purchased Items'),
-        (2, 'Sold Items'),
-        (4, 'Other'),
+        (0, "Paid"),
+        (1, "Purchased Items"),
+        (2, "Sold Items"),
+        (4, "Other"),
     ]
     change_type = models.IntegerField(choices=CHANGE_TYPES, default=0)
     change = models.FloatField(default=0.0)
 
-    associated_invoice = models.ForeignKey(Invoice, blank=True, null=True, default=None, on_delete=models.SET_NULL)
+    associated_invoice = models.ForeignKey(
+        Invoice, blank=True, null=True, default=None, on_delete=models.SET_NULL
+    )
     description = models.TextField(max_length=600, blank=True, null=True)
 
     def __str__(self):
-        return self.parent_book.customer.customer_name + " | " + str(self.change) + " | " + self.description + " | " + str(self.date)
+        return (
+            self.parent_book.customer.customer_name
+            + " | "
+            + str(self.change)
+            + " | "
+            + self.description
+            + " | "
+            + str(self.date)
+        )
 
+
+class InvoicePayment(models.Model):
+    METHODS = [
+        ("cash", "Cash"),
+        ("upi", "UPI"),
+        ("card", "Card"),
+        ("bank", "Bank transfer"),
+        ("other", "Other"),
+    ]
+
+    invoice = models.ForeignKey(
+        Invoice, related_name="payments", on_delete=models.PROTECT
+    )
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    paid_on = models.DateField()
+    method = models.CharField(max_length=8, choices=METHODS)
+    reference = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        ordering = ("-paid_on", "-pk")
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(amount__gt=0), name="invoice_payment_positive"
+            ),
+        ]
+
+
+class Quotation(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    customer = models.ForeignKey(Customer, null=True, on_delete=models.SET_NULL)
+    created_on = models.DateField(auto_now_add=True)
+    details = models.TextField()
+    invoice = models.OneToOneField(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="quotation"
+    )

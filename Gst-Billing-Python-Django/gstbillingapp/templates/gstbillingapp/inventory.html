@@ -1,47 +1,55 @@
 {% extends "gstbillingapp/base.html" %}
-
 {% load static %}
-
-
-
 {% block content %}
-<div class="row">
-	<div class="col">
-		<h2>Inventory</h2>
-	</div>
-</div>
-
-<table class="table table-hover font-weight-bold" id="inventory-table">
-	<thead>
-		<tr>
-			<th>Product</th>
-			<th>Current Stock</th>
-			<th>Last Transaction</th>
-		</tr>
-	</thead>
-	<tbody class="two-col-form">
-		{% for inventory in inventory_list %}
-		<tr onclick="window.location='{% url 'inventory_logs' inventory.id %}';">
-			<td><a href="{% url 'inventory_logs' inventory.id %}">{{inventory.product.product_name}}</a></td>
-			<td>{{inventory.current_stock}}</td>
-			<td>{{inventory.last_log}}</td>
-		</tr>
-		{% endfor %}
-	</tbody>
-</table>
-
-
+    <div class="row">
+        <div class="col">
+            <h2>Inventory</h2>
+        </div>
+    </div>
+    <p>
+        {% if low_stock_only %}
+            Showing low-stock products. <a href="{% url 'inventory' %}">Show all stock</a>
+        {% else %}
+            <a href="{% url 'inventory' %}?stock=low">Show low stock</a>
+        {% endif %}
+    </p>
+    <table class="table table-hover font-weight-bold" id="inventory-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Current Stock</th>
+                <th>Reorder level</th>
+                <th>Status</th>
+                <th>Last Transaction</th>
+            </tr>
+        </thead>
+        <tbody class="two-col-form">
+            {% for inventory in inventory_list %}
+                <tr onclick="window.location='{% url 'inventory_logs' inventory.id %}';">
+                    <td><a href="{% url 'inventory_logs' inventory.id %}">{{ inventory.product.product_name }}</a></td>
+                    <td>{{ inventory.current_stock }}</td>
+                    <td>{{ inventory.product.reorder_level }}</td>
+                    <td>
+                        {% if inventory.current_stock <= inventory.product.reorder_level %}
+                            <span class="badge badge-warning">Low stock</span>
+                        {% else %}
+                            In stock
+                        {% endif %}
+                    </td>
+                    <td>{{ inventory.last_log }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}
-
-
 {% block includejs %}
-<script type="text/javascript">
+    <script>
 
 $(document).ready( function () {
 	$('#inventory-table').DataTable({
 		"order": [],
 		"columnDefs": [ {
-			"targets": 3,
+			"targets": 4,
 			"sortable": false,
 			"searchable": false
 		} ],
@@ -49,5 +57,5 @@ $(document).ready( function () {
 	});
 });
 
-</script>
+    </script>
 {% endblock %}

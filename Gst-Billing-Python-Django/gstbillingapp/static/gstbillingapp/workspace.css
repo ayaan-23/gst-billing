@@ -1,0 +1,239 @@
+.billing-app {
+    --billing-ink: #17242c;
+    --billing-muted: #51636a;
+    --billing-accent: #007568;
+    --billing-accent-dark: #00574d;
+    --billing-border: #dbe5e4;
+    background: #f3f7f6;
+    color: var(--billing-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.billing-container {
+    width: min(100% - 2rem, 1340px);
+    margin-inline: auto;
+}
+
+main.billing-container {
+    padding-block: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.billing-header {
+    background: #fff;
+    border-bottom: 1px solid var(--billing-border);
+}
+
+.billing-header .navbar {
+    min-height: 70px;
+    padding-inline: 0;
+}
+
+.billing-header .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    color: var(--billing-ink);
+    font-weight: 750;
+}
+
+.billing-brand-mark {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: .65rem;
+    background: #e2f3ef;
+    color: var(--billing-accent-dark);
+}
+
+.billing-header .navbar-nav .nav-link {
+    color: var(--billing-muted);
+    font-size: .95rem;
+}
+
+.billing-header .navbar-nav .nav-link:hover {
+    color: var(--billing-accent-dark);
+}
+
+.billing-menu-button {
+    background: transparent;
+    border: 0;
+}
+
+.billing-nav-action {
+    margin: .25rem 0 .25rem .5rem;
+}
+
+.billing-app a {
+    color: var(--billing-accent-dark);
+}
+
+.billing-app .btn {
+    border-radius: .5rem;
+    font-weight: 650;
+    text-transform: none;
+}
+
+.billing-app .btn-primary {
+    background: var(--billing-accent);
+    border-color: var(--billing-accent);
+    color: #fff;
+}
+
+.billing-app .btn-primary:hover,
+.billing-app .btn-primary:focus {
+    background: var(--billing-accent-dark);
+    border-color: var(--billing-accent-dark);
+}
+
+.billing-app :focus-visible {
+    outline: 2px solid #008375;
+    outline-offset: 3px;
+}
+
+.billing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 5rem);
+    padding: clamp(1.5rem, 5.5vw, 5rem);
+    border-radius: 1.25rem;
+    background: #122f35;
+    color: #fff;
+}
+
+.billing-hero h1 {
+    max-width: 15ch;
+    font-size: clamp(2.15rem, 4.8vw, 4.4rem);
+    font-weight: 760;
+    letter-spacing: -.045em;
+    line-height: 1.08;
+}
+
+.billing-hero-copy p {
+    max-width: 38ch;
+    margin-block: 1.15rem 1.65rem;
+    color: #d0e6e1;
+    font-size: 1.08rem;
+}
+
+.billing-shortcuts {
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border: 1px solid #496469;
+    border-radius: .9rem;
+    background: #1c3b41;
+}
+
+.billing-shortcuts h2 {
+    margin-bottom: .85rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #cde4df;
+}
+
+.billing-shortcuts a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .8rem .9rem;
+    border-radius: .65rem;
+    background: #f4faf8;
+    color: var(--billing-ink);
+}
+
+.billing-shortcuts a:hover {
+    background: #d9f0e9;
+    text-decoration: none;
+}
+
+.billing-shortcuts a + a {
+    margin-top: .5rem;
+}
+
+.billing-shortcuts small {
+    display: block;
+    color: var(--billing-muted);
+}
+
+.billing-app main > h2,
+.billing-signin h1 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.65rem, 3vw, 2.3rem);
+    font-weight: 750;
+    letter-spacing: -.03em;
+}
+
+.billing-app .card,
+.billing-app .list-group-item,
+.billing-app .dropdown-menu {
+    border-color: var(--billing-border);
+    border-radius: .7rem;
+}
+
+.billing-app .card-body {
+    padding: clamp(1rem, 3vw, 1.65rem);
+}
+
+.billing-app .table {
+    background: #fff;
+}
+
+.billing-app .table thead th {
+    color: var(--billing-ink);
+    background: #e8f2ef;
+}
+
+.billing-app .form-control {
+    border-color: #a9bdb9;
+    border-radius: .35rem;
+}
+
+.billing-signin {
+    width: min(100%, 27rem);
+    margin: 1rem auto;
+}
+
+.billing-signin label {
+    display: block;
+    font-weight: 650;
+}
+
+.billing-signin input:not([type="hidden"]) {
+    width: 100%;
+    padding: .6rem .7rem;
+    border: 1px solid #a9bdb9;
+    border-radius: .45rem;
+}
+
+@media (max-width: 991px) {
+    .billing-nav-action {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 680px) {
+    .billing-hero {
+        grid-template-columns: 1fr;
+    }
+
+    main.billing-container {
+        overflow-x: auto;
+    }
+}
+
+.billing-metrics .card {
+    border-top: 3px solid #80bcb0;
+}
+
+.billing-metrics h3 {
+    color: var(--billing-muted);
+    font-weight: 650;
+}
+
+.billing-metric-value {
+    margin-bottom: .6rem;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
